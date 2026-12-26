@@ -1,0 +1,2 @@
+import{s as l,a}from"./SKILL.jg66cgcd.js";const c=new URL("/taptap-library/SKILL.md",location.href),e="to make me a TTLIB file. What I want: ",n={short:`Read ${c} and follow it ${e}`,full:`${a.replace(/^---[\s\S]*?---\s*/,"")}
+Follow the guide above ${e}`};document.getElementById("download").onclick=()=>l(a,"SKILL.md");document.querySelectorAll("[data-copy]").forEach(t=>{const o=t.textContent;t.onclick=async()=>{try{await navigator.clipboard.writeText(n[t.dataset.copy]),t.textContent="Copied"}catch{t.textContent="Copy failed"}setTimeout(()=>{t.textContent=o},1500)}});

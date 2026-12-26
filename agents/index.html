@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Make a library with an agent · TapTap Library</title><meta name="description" content="A short guide you can give any AI agent, so it can make TapTap Library files for you."><link rel="canonical" href="https://samratsk.github.io/taptap-library/agents/"><link rel="icon" type="image/png" href="/taptap-library/favicon-32.png"><script src="/taptap-library/theme.js"></script><meta property="og:type" content="website"><meta property="og:site_name" content="TapTap Library"><meta property="og:title" content="Make a library with an agent · TapTap Library"><meta property="og:description" content="A short guide you can give any AI agent, so it can make TapTap Library files for you."><meta property="og:url" content="https://samratsk.github.io/taptap-library/agents/"><meta property="og:image" content="https://samratsk.github.io/taptap-library/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="/taptap-library/assets/Base.5XlPq0pB.css"></head> <body>  <div class="app"> <header class="nav"> <a class="brand" href="/taptap-library/"><img src="/taptap-library/logo-64.png" alt="" width="36" height="36"><span>Tap<b>Tap</b> Library</span></a> <nav aria-label="Main"> <a href="/taptap-library/">Start</a> <a href="/taptap-library/agents/" aria-current="page">Use an agent</a> <a href="https://samratsk.github.io/taptap-website/">Get TapTap</a> <button class="btn quiet small" id="theme">Theme</button> </nav> </header>  <main class="agents"> <h1>Let an agent make it</h1> <p>Give your AI agent this guide, then tell it what you want in your library and which pages it's for. It hands you a .ttlib file.</p> <div class="cards"> <section class="card"> <h2>Coding agents</h2> <p>For Claude Code, save the guide as <code>.claude/skills/ttlib/SKILL.md</code> in your project. Other agents can read it as a normal file.</p> <button class="btn primary" id="download">Download SKILL.md</button> </section> <section class="card"> <h2>Agents that can browse</h2> <p>Paste this and add your request at the end.</p> <button class="btn quiet" data-copy="short">Copy short prompt</button> </section> <section class="card"> <h2>Any chatbot</h2> <p>This includes the whole guide. If it gives you a <code>.json</code> file or plain JSON, save it as <code>name.json</code>, open it in the editor and download the .ttlib.</p> <button class="btn quiet" data-copy="full">Copy full prompt</button> </section> </div> <p class="hint">Open the result in the <a href="/taptap-library/">editor</a> to read through it before you use or share it.</p> <details class="card"><summary>Read the guide</summary><pre>---
+name: ttlib
+description: Create or edit a TapTap Library (.ttlib) file, a set of texts that the TapTap browser extension offers on matching web pages. Use when someone asks for a TTLIB file or a TapTap library.
+---
+
+# Making a TTLIB file
+
+A TapTap Library is a list of texts, each tied to the web pages it belongs on. When the person opens TapTap on a matching page, the text is ready to type.
+
+A `.ttlib` file is binary, so it is made in two steps:
+
+1. Write the library as UTF-8 JSON and save it as `&lt;name&gt;.json`.
+2. Turn it into `&lt;name&gt;.ttlib` with the script under &quot;Convert to .ttlib&quot;. If you cannot run Python, give the person the `.json` file and ask them to open it at https://samratsk.github.io/taptap-library/ and press Download .ttlib.
+
+Never save plain JSON with the `.ttlib` extension.
+
+## Example
+
+```json
+{
+  &quot;name&quot;: &quot;Support replies&quot;,
+  &quot;entries&quot;: [
+    {
+      &quot;match&quot;: &quot;example\\.com/tickets/new([?#/]|$)&quot;,
+      &quot;label&quot;: &quot;Welcome reply&quot;,
+      &quot;comments&quot;: &quot;Change the name before sending.&quot;,
+      &quot;text&quot;: &quot;Hi there,\n\nThanks for getting in touch.&quot;
+    },
+    {
+      &quot;match&quot;: &quot;example\\.com/editor/hello([?#/]|$)&quot;,
+      &quot;label&quot;: &quot;Hello world&quot;,
+      &quot;target&quot;: &quot;.monaco-editor&quot;,
+      &quot;versions&quot;: [
+        { &quot;label&quot;: &quot;Python&quot;, &quot;text&quot;: &quot;print(&#39;hello&#39;)\n&quot; },
+        { &quot;label&quot;: &quot;JavaScript&quot;, &quot;comments&quot;: &quot;Runs in Node.&quot;, &quot;text&quot;: &quot;console.log(&#39;hello&#39;);\n&quot; }
+      ]
+    }
+  ]
+}
+```
+
+## Fields
+
+| Field | Where | Meaning |
+|---|---|---|
+| `name` | file | Required. Shown in TapTap. Importing a file with the same name replaces the old one. |
+| `entries` | file | Required. The list of texts. |
+| `match` | entry | Required. A regular expression tested against the full page address. |
+| `text` | entry or version | The exact text to type. Required on an entry, unless it has `versions`. |
+| `versions` | entry | Alternatives for the same page, each with its own `text`. Use this or `text`, not both. |
+| `label` | entry or version | A short title. Always give one. |
+| `comments` | entry or version | Optional note for the reader. It is never typed. |
+| `target` | file, entry or version | Optional CSS selector of the field to pick, such as `textarea` or `.monaco-editor`. Leave it out if you have not seen the page. |
+
+## Rules for `match`
+
+- Include the site name and the path, so the text loads only where it belongs: `example\\.com/path([?#/]|$)`.
+- The ending `([?#/]|$)` stops `/item-1` from also matching `/item-10`.
+- Escape dots and other special characters. In JSON, each backslash is written twice.
+- Lookaheads, lookbehinds, backreferences and inline flags are not supported.
+- Ask for the real page addresses if you were not given them. Never guess one.
+
+## Limits
+
+5 MB in total, 5000 texts counting each version, 1000 bytes per `match`, 300 bytes per name, label or `target`.
+
+## Convert to .ttlib
+
+Save this as `pack.py` and run `python pack.py &lt;name&gt;.json`. It needs only Python 3.
+
+```python
+import gzip, json, pathlib, struct, sys
+
+source = pathlib.Path(sys.argv[1])
+library = json.loads(source.read_text(encoding=&quot;utf-8&quot;))
+data = json.dumps(library, ensure_ascii=False).encode(&quot;utf-8&quot;)
+assert len(data) &lt;= 5 * 1024 * 1024, &quot;The library is larger than 5 MB&quot;
+packed = gzip.compress(data)
+seed = packed[-8:-4]
+x = (int.from_bytes(seed, &quot;big&quot;) ^ 0x7A1C3E95) or 1
+body = bytearray()
+for byte in packed:
+    x ^= (x &lt;&lt; 13) &amp; 0xFFFFFFFF
+    x ^= x &gt;&gt; 17
+    x ^= (x &lt;&lt; 5) &amp; 0xFFFFFFFF
+    body.append(byte ^ (x &amp; 255))
+out = source.with_suffix(&quot;.ttlib&quot;)
+out.write_bytes(b&quot;TTLIB3\n&quot; + struct.pack(&quot;&gt;I&quot;, len(data)) + seed + body)
+print(&quot;Wrote&quot;, out)
+```
+
+## Before you hand it over
+
+1. Parse the file as JSON and check every entry against the table above.
+2. Test each `match` against its real address, and against a similar address that should not match.
+3. Keep line breaks and indentation in `text` exactly as intended. Each line break is typed as Enter, which submits some forms, so do not end single-line text with one.
+4. Leave out passwords, keys and private details. A `.ttlib` file does not open as text, but it is not encrypted: anyone with TapTap can read it.
+5. Tell the person what you included and which pages it will load on.
+</pre></details> </main> <script type="module" src="/taptap-library/assets/agents.astro_astro_type_script_index_0_lang.CHQJ8ZpC.js"></script>  </div> <script type="module" src="/taptap-library/assets/Base.astro_astro_type_script_index_0_lang.DFfKy68C.js"></script> </body> </html>

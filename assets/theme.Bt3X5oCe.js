@@ -1,0 +1,1 @@
+const t=document.documentElement,a=()=>(t.dataset.theme??(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))==="dark";function c(){const e=a()?"light":"dark";t.dataset.theme=e;try{localStorage.setItem("theme",e)}catch{}dispatchEvent(new Event("themechange"))}export{a as i,c as t};

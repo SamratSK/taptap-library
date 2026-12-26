@@ -1,0 +1,1 @@
+import{t as n,i as a}from"./theme.Bt3X5oCe.js";const t=document.getElementById("theme"),e=()=>{t.textContent=`${a()?"Light":"Dark"} mode`};e();t.addEventListener("click",n);addEventListener("themechange",e);matchMedia("(prefers-color-scheme: dark)").addEventListener("change",e);
